@@ -1,0 +1,463 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE book-part PUBLIC "-//DTD CUP-BITS Book Interchange DTD v1.2//EN" "https://dtd.cambridge.org/schemas/2021/09/CUP-BITS-book1.dtd"[]>
+<document>
+    <chapter number="2">
+        <title>Classical Encryption</title>
+
+        <chapter_intro>
+            In this chapter we take a quick look at some classical encryption techniques,
+            illustrating their weakness and using these examples to initiate questions
+            about how to define privacy. We then discuss Shannon’s notion of perfect security.
+        </chapter_intro>
+
+        <section number="2.1">
+            <title>Substitution ciphers</title>
+
+            <paragraph>
+                One of the earliest approaches to symmetric encryption is what is called a
+                substitution cipher. Say the plaintext is English text. We can view this as
+                a sequence of symbols, each symbol being either a letter, a blank or a
+                punctuation mark. Encryption substitutes each symbol σ with another symbol π(σ).
+                The function π is the key, and has to be a permutation (meaning, one-to-one
+                and onto) so that decryption is possible.
+            </paragraph>
+
+            <paragraph>
+                Encryption of this form is quite natural and well known, and, indeed, to
+                many people it defines how encryption is done. We will later see many other
+                (and better) ways to encrypt, but it is worth beginning by exploring this one.
+            </paragraph>
+
+            <paragraph>
+                Let’s begin by specifying the scheme a little more mathematically. It may
+                be valuable at this time to review the box in the Introduction that recalls
+                the vocabulary of formal languages; we will be talking of things like
+                alphabets, symbols, and strings.
+            </paragraph>
+
+            <paragraph>
+                Let Σ be a finite alphabet, whose members are called symbols. (In our
+                examples, Σ would contain the 26 letters of the English alphabet, the
+                blank symbol ␣, and punctuation symbols. Let us refer to this henceforth
+                as the English alphabet.) If x is a string over Σ then we denote by x[i]
+                its i-th symbol.
+            </paragraph>
+
+            <paragraph>
+                Recall that if x is a string then |x| denotes the length of x, meaning the
+                number of symbols in it. Let us also adopt the convention that if X is a
+                set then |X| denotes its size. The double use of the “| |” notation should
+                not cause much problem since the type of object to which it is applied,
+                namely a set or a string, will usually be quite clear.
+            </paragraph>
+
+            <paragraph>
+                A permutation on a set S is a map π : S → S that is one-to-one and onto.
+                Such a map is invertible, and we denote its inverse by π⁻¹. The inverse
+                is also a permutation, and the map and its inverse are related by the
+                fact that π⁻¹(π(x)) = x and π(π⁻¹(y)) = y for all x, y ∈ S. We let
+                Perm(S) denote the set of all permutations on set S. Note that this set
+                has size |S|!.
+            </paragraph>
+
+            <paragraph>
+                In the introduction, we had discussed symmetric encryption schemes, and
+                said that any such scheme is specified as a triple SE = (K, E, D)
+                consisting of a key-generation algorithm, an encryption algorithm,
+                and a decryption algorithm.
+            </paragraph>
+
+        </section>
+	
+<cryptographyPage>
+    
+    <section title="Substitution Cipher">
+        <description>
+            A substitution cipher over alphabet Σ is a symmetric encryption scheme
+            where the key-generation algorithm outputs a permutation over Σ.
+        </description>
+
+        <algorithms>
+            <encryption name="Eπ(M)">
+                <step>For i = 1 ... |M|</step>
+                <step>C[i] ← π(M[i])</step>
+                <result>Return C</result>
+            </encryption>
+
+            <decryption name="Dπ(C)">
+                <step>For i = 1 ... |C|</step>
+                <step>M[i] ← π⁻¹(C[i])</step>
+                <result>Return M</result>
+            </decryption>
+        </algorithms>
+
+        <plaintextDescription>
+            The plaintext M is a string over Σ and the ciphertext C is also a string over Σ.
+            The key π is a permutation over Σ.
+        </plaintextDescription>
+    </section>
+
+    <example id="2.1">
+        <title>Encryption with a substitution cipher</title>
+
+        <alphabetTable>
+            <row label="σ">
+                A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+            </row>
+            <row label="π(σ)">
+                D B U P W I Z L A F N S G K H T J X C M Y O V E Q R
+            </row>
+        </alphabetTable>
+
+        <plaintext>M = HI THERE</plaintext>
+
+        <ciphertext>
+            C = π(H) π(I) π( ) π(T) π(H) π(E) π(R) π(E) = LA MLWXW
+        </ciphertext>
+    </example>
+
+    <section title="Cryptanalysis">
+        <description>
+            The adversary knows the encryption and decryption algorithms but does
+            not know the key. By analyzing ciphertext, the adversary attempts to
+            recover the plaintext.
+        </description>
+    </section>
+
+    <figure id="2.1">
+        <title>Cryptanalysis of Example 2.2</title>
+
+        <table>
+            <header>
+                A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+            </header>
+
+            <row label="π⁻¹(τ)">R T</row>
+            <row label="π⁻¹(τ)">R T I</row>
+            <row label="π⁻¹(τ)">L R T I M F N O H C S A W E</row>
+            <row label="π⁻¹(τ)">L R T I M F N O P H C U S A D W E</row>
+        </table>
+    </figure>
+
+    <example id="2.2">
+        <title>Ciphertext Decryption Example</title>
+
+        <ciphertext>
+            COXBX TBX CVK CDGXR DI T GTI'R ADHX VOXI OX ROKQAU IKC RNXPQATCX:
+            VOXI OX PTI'C THNKBU DC, TIU VOXI OX PTI.
+        </ciphertext>
+
+        <frequencyTable>
+            <letters>
+                A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+            </letters>
+            <counts>
+                3 3 7 4 0 0 2 3 9 0 4 0 0 1 8 3 2 4 0 8 3 4 0 13 0 0
+            </counts>
+        </frequencyTable>
+
+        <analysis>
+            The most frequent symbol is X, so we guess π⁻¹(X) = E.
+            The word OX appears frequently, suggesting O may represent
+            a common letter such as H.
+        </analysis>
+    </example>
+
+</cryptographyPage>
+
+<cryptographyPage>
+    
+    <section title="Substitution Cipher">
+        <description>
+            A substitution cipher over alphabet Σ is a symmetric encryption scheme
+            where the key-generation algorithm outputs a permutation over Σ.
+        </description>
+
+        <algorithms>
+            <encryption name="Eπ(M)">
+                <step>For i = 1 ... |M|</step>
+                <step>C[i] ← π(M[i])</step>
+                <result>Return C</result>
+            </encryption>
+
+            <decryption name="Dπ(C)">
+                <step>For i = 1 ... |C|</step>
+                <step>M[i] ← π⁻¹(C[i])</step>
+                <result>Return M</result>
+            </decryption>
+        </algorithms>
+
+        <plaintextDescription>
+            The plaintext M is a string over Σ and the ciphertext C is also a string over Σ.
+            The key π is a permutation over Σ.
+        </plaintextDescription>
+    </section>
+
+    <example id="2.1">
+        <title>Encryption with a substitution cipher</title>
+
+        <alphabetTable>
+            <row label="σ">
+                A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+            </row>
+            <row label="π(σ)">
+                D B U P W I Z L A F N S G K H T J X C M Y O V E Q R
+            </row>
+        </alphabetTable>
+
+        <plaintext>M = HI THERE</plaintext>
+
+        <ciphertext>
+            C = π(H) π(I) π( ) π(T) π(H) π(E) π(R) π(E) = LA MLWXW
+        </ciphertext>
+    </example>
+	 
+ 
+<section title="Cryptanalysis">
+        <description>
+            The adversary knows the encryption and decryption algorithms but does
+            not know the key. By analyzing ciphertext, the adversary attempts to
+            recover the plaintext.
+        </description>
+    </section>
+
+    <figure id="2.1">
+        <title>Cryptanalysis of Example 2.2</title>
+
+        <table>
+            <header>
+                A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+            </header>
+
+            <row label="π⁻¹(τ)">R T</row>
+            <row label="π⁻¹(τ)">R T I</row>
+            <row label="π⁻¹(τ)">L R T I M F N O H C S A W E</row>
+            <row label="π⁻¹(τ)">L R T I M F N O P H C U S A D W E</row>
+        </table>
+    </figure>
+
+    <example id="2.2">
+        <title>Ciphertext Decryption Example</title>
+
+        <ciphertext>
+            COXBX TBX CVK CDGXR DI T GTI'R ADHX VOXI OX ROKQAU IKC RNXPQATCX:
+            VOXI OX PTI'C THNKBU DC, TIU VOXI OX PTI.
+        </ciphertext>
+
+        <frequencyTable>
+            <letters>
+                A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+            </letters>
+            <counts>
+                3 3 7 4 0 0 2 3 9 0 4 0 0 1 8 3 2 4 0 8 3 4 0 13 0 0
+            </counts>
+        </frequencyTable>
+
+        <analysis>
+            The most frequent symbol is X, so we guess π⁻¹(X) = E.
+            The word OX appears frequently, suggesting O may represent
+            a common letter such as H.
+        </analysis>
+    </example>
+
+</cryptographyPage>
+
+<document>
+    <title>Perfect Security and Substitution Cipher</title>
+    
+    <section id="introduction">
+        <paragraph>
+        The idea behind perfect security is to consider that one of two messages M1 or M2 is being encrypted.
+        The adversary is aware of this, and all it wants to know is which of the two it is. It has in hand the
+        ciphertext C, and now asks itself whether, given C, it can tell whether it was M1 or M2 that gave rise
+        to it. Perfect security says that the adversary cannot tell. It asks that the probability that C arises
+        as the ciphertext is the same whether M1 or M2 was chosen to be encrypted.
+        </paragraph>
+    </section>
+
+    <section id="definition">
+        <definition number="2.3" name="Perfect Security of a Symmetric Encryption Scheme">
+            <statement>
+            Let SE = (K, E, D) be a symmetric encryption scheme, and assume we use it to encrypt just one
+            message drawn from a set Plaintexts. We say that SE is perfectly secure if for any two messages
+            M1, M2 ∈ Plaintexts and any ciphertext C:
+            </statement>
+            
+            <formula>
+                Pr[E_k(M1) = C] = Pr[E_k(M2) = C]
+            </formula>
+
+            <note>
+            In both cases, the probability is over the random choice of key K and over the coins tossed by E.
+            </note>
+        </definition>
+    </section>
+
+    <section id="claim">
+        <claim number="2.4">
+            <statement>
+            Let SE = (K, E, D) be a substitution cipher over the alphabet Σ consisting of the 26 English letters.
+            Assume that K picks a random permutation over Σ as the key. Let Plaintexts be the set of all three
+            letter English words. Assume we use SE to encrypt a single message from Plaintexts.
+            Then SE is not perfectly secure.
+            </statement>
+        </claim>
+    </section>
+
+    <section id="intuition">
+        <paragraph>
+        Intuitively, this is due to the weakness that if a letter appears twice in a plaintext,
+        it is encrypted the same way in the ciphertext, and thus repetitions can be detected.
+        If M1 contains repeated letters but M2 does not, then a ciphertext with repeated
+        letters reveals which message was encrypted.
+        </paragraph>
+    </section>
+
+    <section id="proof">
+        <proof for="Claim 2.4">
+            <step>
+            We must show that there exist M1, M2 in Plaintexts and a ciphertext C such that
+            Pr[Eπ(M1) = C] ≠ Pr[Eπ(M2) = C].
+            </step>
+
+            <step>
+            Let M1 = FEE (contains repeated letters) and M2 = FAR (no repeated letters).
+            Let C = XYY.
+            </step>
+
+            <calculation>
+                Pr[Eπ(FEE) = XYY] =
+                |{ π ∈ Perm(Σ) : π(F) = X and π(E) = Y }| / |Perm(Σ)|
+                = 24! / 26!
+                = 1 / 650
+            </calculation>
+
+            <calculation>
+                Pr[Eπ(FAR) = XYY] =
+                |{ π ∈ Perm(Σ) : π(F)=X, π(A)=Y, π(R)=Y }| / |Perm(Σ)|
+                = 0
+            </calculation>
+
+            <conclusion>
+            No permutation can map two different inputs A and R to the same output Y.
+            Therefore the probabilities differ, proving the scheme is not perfectly secure.
+            </conclusion>
+        </proof>
+    </section>
+
+    <section id="otp">
+        <claim number="2.5">
+            <statement>
+            Let SE = (K, E, D) be the One-Time Pad (OTP) scheme with key length m ≥ 1.
+            Assume we use it to encrypt a single message drawn from {0,1}^m.
+            Then SE is perfectly secure.
+            </statement>
+        </claim>
+    </section>
+
+</document>
+<document>
+    <section title="Perfect Security Discussion">
+
+        <equation>
+            <expression>Pr[E_K(M1) = C] = Pr[K ⊕ M1 = C]</expression>
+            <fraction>
+                <numerator>|{ K ∈ {0,1}^m : K ⊕ M1 = C }|</numerator>
+                <denominator>|{0,1}^m|</denominator>
+            </fraction>
+            <result>1 / 2^m</result>
+        </equation>
+
+        <paragraph>
+            Above, the probability is over the random choice of K from {0,1}^m,
+            with M1 and C fixed. We write the probability as the ratio of two terms:
+            the first is the number of keys K for which K ⊕ M1 = C, and the second
+            is the total possible number of keys. The first term is one, because
+            K can only be the string M1 ⊕ C, while the second term is 2^m.
+        </paragraph>
+
+        <equation>
+            <expression>Pr[E_K(M2) = C] = Pr[K ⊕ M2 = C]</expression>
+            <fraction>
+                <numerator>|{ K ∈ {0,1}^m : K ⊕ M2 = C }|</numerator>
+                <denominator>|{0,1}^m|</denominator>
+            </fraction>
+            <result>1 / 2^m</result>
+        </equation>
+
+        <paragraph>
+            In this case the numerator of the fraction is one because only the key
+            K = M2 ⊕ C has the property that K ⊕ M2 = C. Now, since the two
+            probabilities we have computed above are equal, Equation (2.1) is true,
+            and thus our proof is complete.
+        </paragraph>
+
+        <paragraph>
+            Perfect security is great in terms of security, but comes at a hefty price.
+            In any perfectly secure scheme, the length of the key must be at least the
+            length of the message encrypted. This means that in practice a perfectly
+            secure scheme like the One-Time Pad (OTP) is prohibitively expensive,
+            requiring parties to exchange very long keys before they can communicate
+            securely.
+        </paragraph>
+
+        <paragraph>
+            In practice we want parties to hold a short key, for example 128 bits, and
+            still be able to securely encrypt essentially any amount of data. To achieve
+            this we move from perfect security to computational security, meaning that
+            breaking the scheme would require unrealistic computational effort
+            (e.g., more than 100 years on the world’s fastest computers with probability
+            greater than 2^-60).
+        </paragraph>
+
+    </section>
+
+    <section title="Problems" number="2.3">
+
+        <problem id="2.1">
+            <description>
+                Suppose you want to encrypt a single message M ∈ {0,1,2}
+                using a random shared key K ∈ {0,1,2}. Represent K and M
+                using two bits (00, 01, or 10) and XOR the representations.
+                Does this seem like a good protocol? Explain.
+            </description>
+        </problem>
+
+        <problem id="2.2">
+            <description>
+                Suppose you want to encrypt a single message M ∈ {0,1,2}
+                using a random shared key K ∈ {0,1,2}. Explain a good way
+                to do this.
+            </description>
+        </problem>
+
+        <problem id="2.3" title="Symmetric encryption with a deck of cards">
+            <description>
+                Alice shuffles a deck of cards and deals half to herself
+                and half to Bob. Alice wants to send a secret message M
+                to Bob by speaking aloud. Eve hears everything but cannot
+                see the cards.
+            </description>
+
+            <part id="A">
+                <description>
+                    Suppose Alice's message M is a 48-bit string. Describe
+                    how Alice can communicate M to Bob such that Eve learns
+                    no information about M.
+                </description>
+            </part>
+
+            <part id="B">
+                <description>
+                    Suppose Alice's message M is 49 bits. Prove that no
+                    protocol exists that allows Alice to communicate M to
+                    Bob such that Eve learns no information about M.
+                </description>
+            </part>
+        </problem>
+
+    </section>
+</document>
+
+    </chapter>
+</document>
